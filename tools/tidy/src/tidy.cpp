@@ -228,17 +228,16 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    if (!compilationOk) {
+    const bool hadCompilationErrors = !compilationOk;
+    if (hadCompilationErrors && !superQuiet)
         OS::printE("slang-tidy: errors found during compilation\n");
-        return 1;
-    }
 
     // Set the config to the Registry
     Registry::setConfig(tidyConfig);
     // Set the sourceManager to the Registry so checks can access it
     Registry::setSourceManager(compilation->getSourceManager());
 
-    int retCode = 0;
+    int retCode = hadCompilationErrors ? 1 : 0;
 
     // Check all enabled checks
     auto& tdc = *driver.textDiagClient;

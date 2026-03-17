@@ -33,9 +33,13 @@ struct MainVisitor : TidyVisitor, ASTVisitor<MainVisitor, true, true, false, tru
         PortConnectionVisitor visitor;
         symbol.getSyntax()->visit(visitor);
 
-        for (const auto port : visitor.foundPorts)
+        for (const auto port : visitor.foundPorts) {
+            auto name = std::string(port->name.valueText());
+            auto shortForm = "." + name;
+            auto explicitForm = shortForm + "(" + name + ")";
             diags.add(diag::NoDotVarInPortConnection, port->name.location())
-                << port->toString() << port->toString() << port->name.valueText();
+                << shortForm << explicitForm << port->name.valueText();
+        }
     }
 };
 } // namespace no_dot_var_in_port_connection

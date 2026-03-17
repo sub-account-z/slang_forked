@@ -73,7 +73,7 @@ struct MainVisitor : public TidyVisitor, ASTVisitor<MainVisitor, true, true, fal
             AlwaysFFVisitor visitor(symbol.name, config.getCheckConfigs().resetName);
             firstDriver->containingSymbol->visit(visitor);
             if (visitor.hasError()) {
-                diags.add(diag::RegisterNotAssignedOnReset,
+                diags.add(diag::AlwaysFFAssignmentOutsideConditional,
                           visitor.getErrorLocation().value_or(symbol.location))
                     << symbol.name;
             }
@@ -96,7 +96,7 @@ public:
         return diagnostics.empty();
     }
 
-    DiagCode diagCode() const override { return diag::RegisterNotAssignedOnReset; }
+    DiagCode diagCode() const override { return diag::AlwaysFFAssignmentOutsideConditional; }
 
     std::string diagString() const override {
         return "register '{}' has an assignment outside a conditional block with reset. Consider "

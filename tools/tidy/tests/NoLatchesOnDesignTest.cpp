@@ -32,3 +32,19 @@ endmodule
 )");
     CHECK(result);
 }
+
+TEST_CASE("NoLatchesOnDesign: Inferred latch from incomplete always_comb") {
+    auto result = runCheckTest("NoLatchesOnDesign", R"(
+module top (
+    input logic a,
+    input logic en,
+    output logic b
+);
+    always_comb begin
+        if (en)
+            b = a;
+    end
+endmodule
+)");
+    CHECK_FALSE(result);
+}

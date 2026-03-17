@@ -3,7 +3,6 @@
 
 #include "ASTHelperVisitors.h"
 #include "TidyDiags.h"
-#include <iostream>
 
 #include "slang/syntax/AllSyntax.h"
 #include "slang/syntax/SyntaxVisitor.h"
@@ -15,8 +14,8 @@ using namespace slang::syntax;
 namespace no_implicit_port_name_in_port_connection {
 
 struct PortConnectionVisitor : public SyntaxVisitor<PortConnectionVisitor> {
-    void handle(const PortConnectionSyntax& syntax) {
-        if (syntax.toString().find('(') == std::string::npos)
+    void handle(const NamedPortConnectionSyntax& syntax) {
+        if (!syntax.openParen)
             found = true;
     }
 

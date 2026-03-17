@@ -286,7 +286,7 @@ void TidyConfigParser::parseChecks() {
                 checkGroupSet = true;
                 currentChar = nextChar();
             }
-            else if (isalpha(currentChar) || currentChar == '-') {
+            else if (isalpha(currentChar) || currentChar == '-' || isdigit(currentChar)) {
                 checkName.push_back(currentChar);
                 currentChar = nextChar();
             }

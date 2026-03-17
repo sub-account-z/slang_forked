@@ -5,29 +5,50 @@
 #include "TidyDiags.h"
 #include "fmt/color.h"
 
-#include "slang/syntax/AllSyntax.h"
+#include "slang/ast/symbols/InstanceSymbols.h"
+
+#include <optional>
+#include <string>
 
 using namespace slang;
 using namespace slang::ast;
 
 namespace enforce_module_instantiation_prefix {
+static bool hasExpectedPrefix(std::string_view instanceName, std::string_view prefix) {
+    auto expectedPrefix = prefix.empty() ? std::string_view("i_") : prefix;
+    return instanceName.starts_with(expectedPrefix);
+}
+
 struct MainVisitor : public TidyVisitor, ASTVisitor<MainVisitor, true, false, false, true> {
-    explicit MainVisitor(Diagnostics& diagnostics) : TidyVisitor(diagnostics) {}
+    explicit MainVisitor(Diagnostics& diagnostics, std::string_view prefix) :
+        TidyVisitor(diagnostics), prefix(prefix) {}
 
-    void handle(const InstanceSymbol& instance) {
-        NEEDS_SKIP_SYMBOL(instance)
+    void handle(const InstanceSymbol& symbol) {
+        NEEDS_SKIP_SYMBOL(symbol)
 
-        if (!instance.isModule())
+        if (!symbol.isModule())
             return;
 
-        std::string_view prefix = config.getCheckConfigs().moduleInstantiationPrefix;
-        for (auto& member : instance.body.members()) {
-            if (member.kind == SymbolKind::Instance && !member.name.starts_with(prefix)) {
-                diags.add(diag::EnforceModuleInstantiationPrefix, member.location)
-                    << member.name << prefix;
+        for (auto& member : symbol.body.members()) {
+            if (member.kind != SymbolKind::Instance)
+                continue;
+
+            auto& instance = member.as<InstanceSymbol>();
+            if (instance.name == instance.getDefinition().name ||
+                !hasExpectedPrefix(instance.name, prefix)) {
+                diags.add(diag::EnforceModuleInstantiationPrefix, instance.location)
+                    << std::string(prefix.empty() ? "i_" : prefix) << std::string(prefix);
+                return;
             }
         }
     }
+
+    void handle(const InstanceBodySymbol& symbol) {
+        NEEDS_SKIP_SYMBOL(symbol)
+        visitDefault(symbol);
+    }
+
+    std::string_view prefix;
 };
 } // namespace enforce_module_instantiation_prefix
 
@@ -39,8 +60,10 @@ public:
         TidyCheck(kind, severity) {}
 
     bool check(const ast::RootSymbol& root, const slang::analysis::AnalysisManager&) override {
-        MainVisitor visitor(diagnostics);
+        std::string_view prefix = Registry::getConfig().getCheckConfigs().moduleInstantiationPrefix;
+        MainVisitor visitor(diagnostics, prefix);
         root.visit(visitor);
+
         return diagnostics.empty();
     }
 

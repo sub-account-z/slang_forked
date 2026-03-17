@@ -106,7 +106,7 @@ struct MainVisitor : public TidyVisitor, ASTVisitor<MainVisitor, true, true, fal
             AlwaysFFVisitor visitor(symbol.name, configs.resetName, configs.resetIsActiveHigh);
             firstDriver->containingSymbol->visit(visitor);
             if (visitor.hasError()) {
-                diags.add(diag::RegisterNotAssignedOnReset,
+                diags.add(diag::OnlyAssignedOnReset,
                           visitor.getErrorLocation().value_or(symbol.location))
                     << symbol.name;
             }

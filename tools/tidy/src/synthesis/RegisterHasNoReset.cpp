@@ -112,7 +112,7 @@ struct MainVisitor : public TidyVisitor, ASTVisitor<MainVisitor, true, true, fal
             AlwaysFFVisitor visitor(symbol.name, configs.resetName, configs.resetIsActiveHigh);
             firstDriver->containingSymbol->visit(visitor);
             if (visitor.hasError()) {
-                diags.add(diag::RegisterNotAssignedOnReset,
+                diags.add(diag::RegisterHasNoReset,
                           visitor.getErrorLocation().value_or(symbol.location))
                     << symbol.name;
             }
@@ -134,7 +134,7 @@ public:
         return diagnostics.empty();
     }
 
-    DiagCode diagCode() const override { return diag::RegisterNotAssignedOnReset; }
+    DiagCode diagCode() const override { return diag::RegisterHasNoReset; }
 
     std::string diagString() const override {
         return "register '{}' has no value on reset, but the always_ff block has the reset signal "
